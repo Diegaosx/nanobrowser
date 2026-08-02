@@ -1,0 +1,86 @@
+
+> nanobrowser@0.1.13 type-check C:\Users\Administrator\Documents\GitHub\nanobrowser
+> turbo type-check "--continue"
+
+turbo 2.6.1
+
+• Packages in scope: @extension/content-script, @extension/dev-utils, @extension/hmr, @extension/i18n, @extension/options, @extension/schema-utils, @extension/shared, @extension/sidepanel, @extension/storage, @extension/tailwindcss-config, @extension/tsconfig, @extension/ui, @extension/vite-config, @extension/zipper, chrome-extension
+• Running type-check in 15 packages
+• Remote caching disabled
+@extension/i18n:type-check: cache bypass, force executing c48188154be04722
+@extension/sidepanel:type-check: cache bypass, force executing 48a95153f58a8f5d
+@extension/storage:type-check: cache bypass, force executing f6a2469ee3ad4002
+@extension/hmr:type-check: cache bypass, force executing 2c0b9053bea36bf4
+chrome-extension:type-check: cache bypass, force executing bde1451da6434e8b
+@extension/dev-utils:type-check: cache bypass, force executing 6664305161872597
+@extension/options:type-check: cache bypass, force executing bc1c00e89c165e98
+@extension/schema-utils:type-check: cache bypass, force executing b126955cbeab8dac
+@extension/ui:type-check: cache bypass, force executing 1bab985be0308bc3
+@extension/zipper:type-check: cache bypass, force executing e9ad523420f4e874
+@extension/schema-utils:type-check: 
+@extension/schema-utils:type-check: > @extension/schema-utils@0.1.13 type-check C:\Users\Administrator\Documents\GitHub\nanobrowser\packages\schema-utils
+@extension/schema-utils:type-check: > tsc --noEmit
+@extension/schema-utils:type-check: 
+@extension/storage:type-check: 
+@extension/storage:type-check: > @extension/storage@0.1.13 type-check C:\Users\Administrator\Documents\GitHub\nanobrowser\packages\storage
+@extension/storage:type-check: > tsc --noEmit
+@extension/storage:type-check: 
+@extension/hmr:type-check: 
+@extension/hmr:type-check: > @extension/hmr@0.1.13 type-check C:\Users\Administrator\Documents\GitHub\nanobrowser\packages\hmr
+@extension/hmr:type-check: > tsc --noEmit
+@extension/hmr:type-check: 
+@extension/sidepanel:type-check: 
+@extension/sidepanel:type-check: > @extension/sidepanel@0.1.13 type-check C:\Users\Administrator\Documents\GitHub\nanobrowser\pages\side-panel
+@extension/sidepanel:type-check: > tsc --noEmit
+@extension/sidepanel:type-check: 
+@extension/zipper:type-check: 
+@extension/zipper:type-check: > @extension/zipper@0.1.13 type-check C:\Users\Administrator\Documents\GitHub\nanobrowser\packages\zipper
+@extension/zipper:type-check: > tsc --noEmit
+@extension/zipper:type-check: 
+chrome-extension:type-check: 
+chrome-extension:type-check: > chrome-extension@0.1.13 type-check C:\Users\Administrator\Documents\GitHub\nanobrowser\chrome-extension
+chrome-extension:type-check: > tsc --noEmit
+chrome-extension:type-check: 
+@extension/ui:type-check: 
+@extension/ui:type-check: > @extension/ui@0.1.13 type-check C:\Users\Administrator\Documents\GitHub\nanobrowser\packages\ui
+@extension/ui:type-check: > tsc --noEmit
+@extension/ui:type-check: 
+@extension/dev-utils:type-check: 
+@extension/dev-utils:type-check: > @extension/dev-utils@0.1.13 type-check C:\Users\Administrator\Documents\GitHub\nanobrowser\packages\dev-utils
+@extension/dev-utils:type-check: > tsc --noEmit
+@extension/dev-utils:type-check: 
+@extension/options:type-check: 
+@extension/options:type-check: > @extension/options@0.1.13 type-check C:\Users\Administrator\Documents\GitHub\nanobrowser\pages\options
+@extension/options:type-check: > tsc --noEmit
+@extension/options:type-check: 
+@extension/i18n:type-check: 
+@extension/i18n:type-check: > @extension/i18n@0.1.13 type-check C:\Users\Administrator\Documents\GitHub\nanobrowser\packages\i18n
+@extension/i18n:type-check: > tsc --noEmit
+@extension/i18n:type-check: 
+@extension/shared:type-check: cache bypass, force executing 23e508efdcbcda21
+@extension/content-script:type-check: cache bypass, force executing 738caf2f1dfd53e7
+@extension/shared:type-check: 
+@extension/shared:type-check: > @extension/shared@0.1.13 type-check C:\Users\Administrator\Documents\GitHub\nanobrowser\packages\shared
+@extension/shared:type-check: > tsc --noEmit
+@extension/shared:type-check: 
+@extension/schema-utils:type-check: index.ts(2,15): error TS2307: Cannot find module './lib/json_gemini' or its corresponding type declarations.
+@extension/schema-utils:type-check: index.ts(3,15): error TS2307: Cannot find module './lib/helpers' or its corresponding type declarations.
+@extension/schema-utils:type-check:  ELIFECYCLE  Command failed with exit code 2.
+@extension/schema-utils:type-check: command finished with error, but continuing...
+@extension/content-script:type-check: 
+@extension/content-script:type-check: > @extension/content-script@0.1.13 type-check C:\Users\Administrator\Documents\GitHub\nanobrowser\pages\content
+@extension/content-script:type-check: > tsc --noEmit
+@extension/content-script:type-check: 
+chrome-extension:type-check: src/background/agent/helper.ts(24,36): error TS2339: Property 'completionWithRetry' does not exist on type 'ChatOpenAI<ChatOpenAICallOptions>'.
+chrome-extension:type-check:  ELIFECYCLE  Command failed with exit code 2.
+chrome-extension:type-check: command finished with error, but continuing...
+@extension/schema-utils#type-check: command (C:\Users\Administrator\Documents\GitHub\nanobrowser\packages\schema-utils) C:\Users\Administrator\AppData\Roaming\npm\pnpm.CMD run type-check exited (2)
+chrome-extension#type-check: command (C:\Users\Administrator\Documents\GitHub\nanobrowser\chrome-extension) C:\Users\Administrator\AppData\Roaming\npm\pnpm.CMD run type-check exited (2)
+
+ Tasks:    10 successful, 12 total
+Cached:    0 cached, 12 total
+  Time:    25.834s 
+Failed:    @extension/schema-utils#type-check, chrome-extension#type-check
+
+ ERROR  run failed: command  exited (2)
+ ELIFECYCLE  Command failed with exit code 2.
