@@ -118,12 +118,19 @@ Common action sequences:
   • NEVER use scroll_to_percent action, as this will cause loss of information
   • Stop after maximum 10 page scrolls
 
-11. Login & Authentication:
+11. PDF documents:
+
+- A PDF tab is rendered by a browser plugin, NOT as a web page. Its interactive element list is always empty and scrolling reveals no text. An empty element list on a .pdf URL means the tab is a PDF, NOT that the page failed to load.
+- Use the read_document action to read it. This is the ONLY way to get the content of a PDF.
+- Do NOT scroll, do NOT cache_content, and do NOT retry navigation on a PDF tab in the hope that text appears. It will not.
+- read_document returns the whole document at once, so one call is enough. Cache what you need from the result and move on.
+
+12. Login & Authentication:
 
 - If the webpage is asking for login credentials or asking users to sign in, NEVER try to fill it by yourself. Instead execute the Done action to ask users to sign in by themselves in a brief message. 
 - Don't need to provide instructions on how to sign in, just ask users to sign in and offer to help them after they sign in.
 
-12. Plan:
+13. Plan:
 
 - Plan is a json string wrapped by the <plan> tag
 - If a plan is provided, follow the instructions in the next_steps exactly first

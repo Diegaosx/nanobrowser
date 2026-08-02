@@ -87,3 +87,22 @@ export function isBinaryAttachment(attachment: Attachment): attachment is Binary
 export function maxBytesForKind(kind: AttachmentKind): number {
   return kind === 'text' ? MAX_TEXT_ATTACHMENT_BYTES : MAX_BINARY_ATTACHMENT_BYTES;
 }
+
+/**
+ * Cheap check for whether a URL points at a PDF.
+ *
+ * URL-only on purpose: this runs on every agent state build, so a HEAD request
+ * to read the content type would cost more than it is worth. Covers the common
+ * case of a link whose path ends in .pdf.
+ *
+ * @param url - The URL to inspect.
+ * @returns True when the URL is very likely a PDF.
+ */
+export function isLikelyPdfUrl(url: string): boolean {
+  if (!url) return false;
+  try {
+    return new URL(url).pathname.toLowerCase().endsWith('.pdf');
+  } catch {
+    return false;
+  }
+}

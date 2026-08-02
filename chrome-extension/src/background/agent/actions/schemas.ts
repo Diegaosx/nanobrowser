@@ -213,3 +213,15 @@ export const waitActionSchema: ActionSchema = {
     seconds: z.number().int().default(3).describe('amount of seconds'),
   }),
 };
+
+export const readDocumentActionSchema: ActionSchema = {
+  name: 'read_document',
+  description:
+    'Read a PDF document and return its text. A PDF tab renders in a plugin that has no readable page content, ' +
+    'so this is the ONLY way to read one - scrolling or extracting elements will return nothing. ' +
+    'Leave url empty to read the document in the current tab.',
+  schema: z.object({
+    intent: z.string().default('').describe('purpose of this action'),
+    url: z.string().default('').describe('absolute URL of the PDF, leave empty to read the current tab'),
+  }),
+};

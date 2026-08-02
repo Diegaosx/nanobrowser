@@ -645,6 +645,28 @@
       }
     }
   },
+  "act_readDocument_ok": {
+    "message": "Li $NAME$ ($CHARS$ caracteres)",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "bitcoin.pdf"
+      },
+      "chars": {
+        "content": "$2",
+        "example": "21400"
+      }
+    }
+  },
+  "act_readDocument_fail": {
+    "message": "Não foi possível ler o documento: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1",
+        "example": "A busca da URL falhou com status 404."
+      }
+    }
+  },
   "act_wait_ok": {
     "message": "$SECONDS$ segundos se passaram",
     "placeholders": {

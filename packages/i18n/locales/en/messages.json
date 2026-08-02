@@ -646,6 +646,28 @@
       }
     }
   },
+  "act_readDocument_ok": {
+    "message": "Read $NAME$ ($CHARS$ characters)",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "bitcoin.pdf"
+      },
+      "chars": {
+        "content": "$2",
+        "example": "21400"
+      }
+    }
+  },
+  "act_readDocument_fail": {
+    "message": "Could not read the document: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1",
+        "example": "Fetching the URL failed with status 404."
+      }
+    }
+  },
   "act_wait_ok": {
     "message": "$SECONDS$ seconds elapsed",
     "placeholders": {

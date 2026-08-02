@@ -638,6 +638,28 @@
       }
     }
   },
+  "act_readDocument_ok": {
+    "message": "已讀取 $NAME$（$CHARS$ 個字元）",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "bitcoin.pdf"
+      },
+      "chars": {
+        "content": "$2",
+        "example": "21400"
+      }
+    }
+  },
+  "act_readDocument_fail": {
+    "message": "無法讀取文件：$REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1",
+        "example": "取得網址失敗，狀態碼 404。"
+      }
+    }
+  },
   "act_wait_ok": {
     "message": "已等候 $SECONDS$ 秒",
     "placeholders": {

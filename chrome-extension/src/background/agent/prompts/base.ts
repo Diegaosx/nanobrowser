@@ -1,6 +1,7 @@
 import { HumanMessage, type SystemMessage } from '@langchain/core/messages';
 import type { AgentContext } from '@src/background/agent/types';
 import { wrapUntrustedContent } from '../messages/utils';
+import { isLikelyPdfUrl } from '@extension/shared/lib/utils/attachments';
 import { createLogger } from '@src/background/log';
 
 const logger = createLogger('BasePrompt');
@@ -67,6 +68,15 @@ abstract class BasePrompt {
     const otherTabs = browserState.tabs
       .filter(tab => tab.id !== browserState.tabId)
       .map(tab => `- {id: ${tab.id}, url: ${tab.url}, title: ${tab.title}}`);
+    // Chrome renders PDFs in the PDFium plugin, where content scripts cannot run,
+    // so the element list below is always empty for a PDF tab. Say so explicitly,
+    // otherwise the model concludes the page is blank and gives up.
+    const pdfNotice = isLikelyPdfUrl(browserState.url)
+      ? '\nNOTE: This tab is a PDF document. Its content CANNOT be read from the interactive elements ' +
+        'below, which will be empty, and scrolling will not reveal any text. Use the read_document action ' +
+        'to read it.\n'
+      : '';
+
     const stateDescription = `
 [Task history memory ends]
 [Current state starts here]
@@ -74,7 +84,7 @@ The following is one-time information - if you need to remember it write it to m
 Current tab: ${currentTab}
 Other available tabs:
   ${otherTabs.join('\n')}
-Interactive elements from top layer of the current page inside the viewport:
+${pdfNotice}Interactive elements from top layer of the current page inside the viewport:
 ${formattedElementsText}
 ${stepInfoDescription}
 ${actionResultsDescription}

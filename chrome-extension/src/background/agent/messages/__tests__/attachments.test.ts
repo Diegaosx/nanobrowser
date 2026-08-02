@@ -9,7 +9,7 @@ import {
   sanitizeIncomingAttachments,
 } from '../attachments';
 import { ATTACHED_FILES_TAG_START, UNTRUSTED_CONTENT_TAG_START } from '../utils';
-import type { BinaryAttachment } from '@extension/shared/lib/utils/attachments';
+import { type BinaryAttachment, isLikelyPdfUrl, resolveAttachmentType } from '@extension/shared/lib/utils/attachments';
 
 /** A 1x1 transparent PNG. */
 const PNG_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
@@ -182,6 +182,37 @@ describe('buildBinaryAttachmentContentParts', () => {
     const parts = buildBinaryAttachmentContentParts([first, second]);
     expect(parts).toHaveLength(2);
     expect((parts[1] as { image_url: { url: string } }).image_url.url).toContain('image/webp');
+  });
+});
+
+describe('isLikelyPdfUrl', () => {
+  it('detects a PDF path', () => {
+    expect(isLikelyPdfUrl('https://bitcoin.org/bitcoin.pdf')).toBe(true);
+    expect(isLikelyPdfUrl('https://example.com/a/B/Doc.PDF')).toBe(true);
+  });
+
+  it('ignores the query string, which is not part of the path', () => {
+    expect(isLikelyPdfUrl('https://example.com/view?file=a.pdf')).toBe(false);
+    expect(isLikelyPdfUrl('https://example.com/a.pdf?download=1')).toBe(true);
+  });
+
+  it('is false for non-PDFs and unparseable input', () => {
+    expect(isLikelyPdfUrl('https://example.com/page')).toBe(false);
+    expect(isLikelyPdfUrl('not a url')).toBe(false);
+    expect(isLikelyPdfUrl('')).toBe(false);
+  });
+});
+
+describe('resolveAttachmentType', () => {
+  it('maps pdf, image and text extensions', () => {
+    expect(resolveAttachmentType('a.pdf')).toEqual({ kind: 'pdf', mimeType: 'application/pdf' });
+    expect(resolveAttachmentType('a.PNG')).toEqual({ kind: 'image', mimeType: 'image/png' });
+    expect(resolveAttachmentType('a.md')).toEqual({ kind: 'text', mimeType: 'text/markdown' });
+  });
+
+  it('rejects unknown and extensionless names', () => {
+    expect(resolveAttachmentType('a.zip')).toBeNull();
+    expect(resolveAttachmentType('README')).toBeNull();
   });
 });
 

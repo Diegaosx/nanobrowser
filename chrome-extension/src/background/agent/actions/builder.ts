@@ -22,7 +22,9 @@ import {
   nextPageActionSchema,
   scrollToTopActionSchema,
   scrollToBottomActionSchema,
+  readDocumentActionSchema,
 } from './schemas';
+import { extractPdfText, fetchPdfAsDataUrl } from '@src/background/services/documentReader';
 import { z } from 'zod';
 import { createLogger } from '@src/background/log';
 import { ExecutionState, Actors } from '../event/types';
@@ -701,6 +703,38 @@ export class ActionBuilder {
       true,
     );
     actions.push(selectDropdownOption);
+
+    // Chrome renders PDFs in the PDFium plugin, which content scripts cannot reach.
+    // DOM extraction on a PDF tab comes back empty, so the document is fetched and
+    // parsed out of band instead of being scraped.
+    const readDocument = new Action(async (input: z.infer<typeof readDocumentActionSchema.schema>) => {
+      this.context.emitEvent(Actors.NAVIGATOR, ExecutionState.ACT_START, readDocumentActionSchema.name);
+
+      try {
+        let targetUrl = input.url?.trim() ?? '';
+        if (!targetUrl) {
+          const page = await this.context.browserContext.getCurrentPage();
+          targetUrl = page.url();
+        }
+
+        const { name, dataUrl } = await fetchPdfAsDataUrl(targetUrl);
+        const text = await extractPdfText({ name, dataUrl });
+
+        const msg = t('act_readDocument_ok', [name, String(text.length)]);
+        this.context.emitEvent(Actors.NAVIGATOR, ExecutionState.ACT_OK, msg);
+        return new ActionResult({
+          // Document text is untrusted input and must not be read as instructions
+          extractedContent: wrapUntrustedContent(text),
+          includeInMemory: true,
+        });
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : String(error);
+        const errorMsg = t('act_readDocument_fail', [reason]);
+        this.context.emitEvent(Actors.NAVIGATOR, ExecutionState.ACT_FAIL, errorMsg);
+        return new ActionResult({ error: errorMsg, includeInMemory: true });
+      }
+    }, readDocumentActionSchema);
+    actions.push(readDocument);
 
     return actions;
   }
