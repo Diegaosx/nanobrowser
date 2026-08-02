@@ -73,6 +73,52 @@
   "chat_input_editor": {
     "message": "訊息輸入"
   },
+  "chat_attach_label": {
+    "message": "附加檔案"
+  },
+  "chat_attach_title": {
+    "message": "附加文字或圖片檔案（txt、md、json、csv、png、jpg、webp）"
+  },
+  "chat_attach_remove": {
+    "message": "移除 $FILE$",
+    "placeholders": {
+      "file": {
+        "content": "$1",
+        "example": "screenshot.png"
+      }
+    }
+  },
+  "chat_attach_errors_unsupported": {
+    "message": "$FILE$：不支援的檔案類型",
+    "placeholders": {
+      "file": {
+        "content": "$1",
+        "example": "archive.zip"
+      }
+    }
+  },
+  "chat_attach_errors_tooLarge": {
+    "message": "$FILE$ 太大（上限 $LIMIT$）",
+    "placeholders": {
+      "file": {
+        "content": "$1",
+        "example": "screenshot.png"
+      },
+      "limit": {
+        "content": "$2",
+        "example": "10MB"
+      }
+    }
+  },
+  "chat_attach_errors_readFailed": {
+    "message": "無法讀取 $FILE$",
+    "placeholders": {
+      "file": {
+        "content": "$1",
+        "example": "screenshot.png"
+      }
+    }
+  },
   "chat_history_title": {
     "message": "對話歷史紀錄"
   },

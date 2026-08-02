@@ -73,6 +73,52 @@
   "chat_input_editor": {
     "message": "Message input"
   },
+  "chat_attach_label": {
+    "message": "Attach files"
+  },
+  "chat_attach_title": {
+    "message": "Attach text or image files (txt, md, json, csv, png, jpg, webp)"
+  },
+  "chat_attach_remove": {
+    "message": "Remove $FILE$",
+    "placeholders": {
+      "file": {
+        "content": "$1",
+        "example": "screenshot.png"
+      }
+    }
+  },
+  "chat_attach_errors_unsupported": {
+    "message": "$FILE$: unsupported file type",
+    "placeholders": {
+      "file": {
+        "content": "$1",
+        "example": "archive.zip"
+      }
+    }
+  },
+  "chat_attach_errors_tooLarge": {
+    "message": "$FILE$ is too large (max $LIMIT$)",
+    "placeholders": {
+      "file": {
+        "content": "$1",
+        "example": "screenshot.png"
+      },
+      "limit": {
+        "content": "$2",
+        "example": "10MB"
+      }
+    }
+  },
+  "chat_attach_errors_readFailed": {
+    "message": "Could not read $FILE$",
+    "placeholders": {
+      "file": {
+        "content": "$1",
+        "example": "screenshot.png"
+      }
+    }
+  },
   "chat_history_title": {
     "message": "Chat History"
   },

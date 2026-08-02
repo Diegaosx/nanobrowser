@@ -2,9 +2,16 @@ import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { FaMicrophone } from 'react-icons/fa';
 import { AiOutlineLoading3Quarters } from 'react-icons/ai';
 import { t } from '@extension/i18n';
+import {
+  type Attachment,
+  ATTACHMENT_ACCEPT_ATTRIBUTE,
+  isBinaryAttachment,
+  maxBytesForKind,
+  resolveAttachmentType,
+} from '@extension/shared';
 
 interface ChatInputProps {
-  onSendMessage: (text: string, displayText?: string) => void;
+  onSendMessage: (text: string, displayText?: string, attachments?: Attachment[]) => void;
   onStopTask: () => void;
   onMicClick?: () => void;
   isRecording?: boolean;
@@ -18,11 +25,25 @@ interface ChatInputProps {
   onReplay?: (sessionId: string) => void;
 }
 
-// File attachment interface
-interface AttachedFile {
-  name: string;
-  content: string;
-  type: string;
+/** Read a file as UTF-8 text or as a base64 data URL, depending on its kind. */
+async function readAttachment(file: File, kind: Attachment['kind'], mimeType: string): Promise<Attachment> {
+  if (kind === 'text') {
+    return { name: file.name, kind, mimeType, content: await file.text(), size: file.size };
+  }
+
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error ?? new Error('read failed'));
+    reader.readAsDataURL(file);
+  });
+
+  return { name: file.name, kind, mimeType, dataUrl, size: file.size };
+}
+
+/** Format a byte ceiling for user-facing limit messages. */
+function formatLimit(bytes: number): string {
+  return `${Math.round(bytes / (1024 * 1024))}MB`;
 }
 
 export default function ChatInput({
@@ -39,7 +60,8 @@ export default function ChatInput({
   onReplay,
 }: ChatInputProps) {
   const [text, setText] = useState('');
-  const [attachedFiles, setAttachedFiles] = useState<AttachedFile[]>([]);
+  const [attachedFiles, setAttachedFiles] = useState<Attachment[]>([]);
+  const [attachmentErrors, setAttachmentErrors] = useState<string[]>([]);
   const isSendButtonDisabled = useMemo(
     () => disabled || (text.trim() === '' && attachedFiles.length === 0),
     [disabled, text, attachedFiles],
@@ -85,10 +107,15 @@ export default function ChatInput({
         let messageContent = trimmedText;
         let displayContent = trimmedText;
 
+        // Binary attachments cannot be flattened into the task string; they travel
+        // as structured objects and become multimodal content parts in the background.
+        const binaryFiles = attachedFiles.filter(isBinaryAttachment);
+        const textFiles = attachedFiles.filter(file => !isBinaryAttachment(file));
+
         // Security: Clearly separate user input from file content
         // The background service will sanitize file content using guardrails
-        if (attachedFiles.length > 0) {
-          const fileContents = attachedFiles
+        if (textFiles.length > 0) {
+          const fileContents = textFiles
             .map(file => {
               // Tag file content for background service to identify and sanitize
               return `\n\n<nano_file_content type="file" name="${file.name}">\n${file.content}\n</nano_file_content>`;
@@ -99,15 +126,18 @@ export default function ChatInput({
           messageContent = trimmedText
             ? `${trimmedText}\n\n<nano_attached_files>${fileContents}</nano_attached_files>`
             : `<nano_attached_files>${fileContents}</nano_attached_files>`;
+        }
 
+        if (attachedFiles.length > 0) {
           // Create display version with only filenames (for UI)
           const fileList = attachedFiles.map(file => `📎 ${file.name}`).join('\n');
           displayContent = trimmedText ? `${trimmedText}\n\n${fileList}` : fileList;
         }
 
-        onSendMessage(messageContent, displayContent);
+        onSendMessage(messageContent, displayContent, binaryFiles);
         setText('');
         setAttachedFiles([]);
+        setAttachmentErrors([]);
       }
     },
     [text, attachedFiles, onSendMessage],
@@ -137,40 +167,37 @@ export default function ChatInput({
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
-    const newFiles: AttachedFile[] = [];
-    const allowedTypes = ['.txt', '.md', '.markdown', '.json', '.csv', '.log', '.xml', '.yaml', '.yml'];
+    const newFiles: Attachment[] = [];
+    const errors: string[] = [];
 
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
-      const fileExt = '.' + file.name.split('.').pop()?.toLowerCase();
 
-      // Check if file type is allowed
-      if (!allowedTypes.includes(fileExt)) {
-        console.warn(`File type ${fileExt} not supported. Only text-based files are allowed.`);
+      // The extension, not the browser-reported MIME type, decides how we read the file
+      const resolved = resolveAttachmentType(file.name);
+      if (!resolved) {
+        errors.push(t('chat_attach_errors_unsupported', [file.name]));
         continue;
       }
 
-      // Check file size (limit to 1MB)
-      if (file.size > 1024 * 1024) {
-        console.warn(`File ${file.name} is too large. Maximum size is 1MB.`);
+      const sizeLimit = maxBytesForKind(resolved.kind);
+      if (file.size > sizeLimit) {
+        errors.push(t('chat_attach_errors_tooLarge', [file.name, formatLimit(sizeLimit)]));
         continue;
       }
 
       try {
-        const content = await file.text();
-        newFiles.push({
-          name: file.name,
-          content,
-          type: file.type || 'text/plain',
-        });
+        newFiles.push(await readAttachment(file, resolved.kind, resolved.mimeType));
       } catch (error) {
         console.error(`Error reading file ${file.name}:`, error);
+        errors.push(t('chat_attach_errors_readFailed', [file.name]));
       }
     }
 
     if (newFiles.length > 0) {
       setAttachedFiles(prev => [...prev, ...newFiles]);
     }
+    setAttachmentErrors(errors);
 
     // Reset file input
     if (fileInputRef.current) {
@@ -200,7 +227,11 @@ export default function ChatInput({
                 className={`flex items-center gap-1 rounded-md px-2 py-1 text-xs ${
                   isDarkMode ? 'bg-slate-700 text-gray-300' : 'bg-gray-200 text-gray-700'
                 }`}>
-                <span className="text-xs">📎</span>
+                {file.kind === 'image' && file.dataUrl ? (
+                  <img src={file.dataUrl} alt="" className="size-6 rounded-sm object-cover" />
+                ) : (
+                  <span className="text-xs">📎</span>
+                )}
                 <span className="max-w-[150px] truncate">{file.name}</span>
                 <button
                   type="button"
@@ -208,10 +239,23 @@ export default function ChatInput({
                   className={`ml-1 rounded-sm transition-colors ${
                     isDarkMode ? 'hover:bg-slate-600' : 'hover:bg-gray-300'
                   }`}
-                  aria-label={`Remove ${file.name}`}>
+                  aria-label={t('chat_attach_remove', [file.name])}>
                   <span className="text-xs">✕</span>
                 </button>
               </div>
+            ))}
+          </div>
+        )}
+
+        {/* Attachment rejection notices */}
+        {attachmentErrors.length > 0 && (
+          <div
+            className={`border-b px-2 py-1 text-xs ${
+              isDarkMode ? 'border-slate-700 bg-slate-800 text-red-400' : 'border-gray-200 bg-gray-50 text-red-600'
+            }`}
+            role="alert">
+            {attachmentErrors.map(message => (
+              <div key={message}>{message}</div>
             ))}
           </div>
         )}
@@ -247,8 +291,8 @@ export default function ChatInput({
               type="button"
               onClick={handleFileSelect}
               disabled={disabled}
-              aria-label="Attach files"
-              title="Attach text files (txt, md, json, csv, etc.)"
+              aria-label={t('chat_attach_label')}
+              title={t('chat_attach_title')}
               className={`rounded-md p-1.5 transition-colors ${
                 disabled
                   ? 'cursor-not-allowed opacity-50'
@@ -264,7 +308,7 @@ export default function ChatInput({
               ref={fileInputRef}
               type="file"
               multiple
-              accept=".txt,.md,.markdown,.json,.csv,.log,.xml,.yaml,.yml"
+              accept={ATTACHMENT_ACCEPT_ATTRIBUTE}
               onChange={handleFileChange}
               className="hidden"
               aria-hidden="true"

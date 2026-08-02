@@ -7,6 +7,12 @@ import {
   splitUserTextAndAttachments,
   wrapAttachments,
 } from '@src/background/agent/messages/utils';
+import type { Attachment } from '@extension/shared/lib/utils/attachments';
+import {
+  buildBinaryAttachmentContentParts,
+  buildBinaryAttachmentManifest,
+  partitionAttachments,
+} from '@src/background/agent/messages/attachments';
 
 const logger = createLogger('MessageManager');
 
@@ -52,7 +58,12 @@ export default class MessageManager {
     this.toolId = 1;
   }
 
-  public initTaskMessages(systemMessage: SystemMessage, task: string, messageContext?: string): void {
+  public initTaskMessages(
+    systemMessage: SystemMessage,
+    task: string,
+    messageContext?: string,
+    attachments: Attachment[] = [],
+  ): void {
     // Add system message
     this.addMessageWithTokens(systemMessage, 'init');
 
@@ -65,7 +76,7 @@ export default class MessageManager {
     }
 
     // Add task instructions
-    const taskMessage = MessageManager.taskInstructions(task);
+    const taskMessage = MessageManager.taskInstructions(task, attachments);
     this.addMessageWithTokens(taskMessage, 'init');
 
     // Add sensitive data info if sensitive data is provided
@@ -139,11 +150,49 @@ export default class MessageManager {
   }
 
   /**
+   * Build a task HumanMessage, going multimodal only when binary attachments are present.
+   *
+   * Text attachments stay inline in the string; binary attachments become
+   * content parts placed after the text, which is the ordering OpenRouter
+   * recommends. Both paths keep the untrusted-content framing: binary payloads
+   * are announced by a wrapped manifest so the model is told not to follow
+   * instructions found inside them.
+   *
+   * @param wrappedUser - The already-wrapped user request block
+   * @param attachmentsInner - Raw inner content of inline text attachments, if any
+   * @param attachments - Structured attachments received from the side panel
+   * @returns A HumanMessage with string content, or array content when binaries exist
+   */
+  private static composeTaskMessage(
+    wrappedUser: string,
+    attachmentsInner: string | null,
+    attachments: Attachment[],
+  ): HumanMessage {
+    const blocks = [wrappedUser];
+
+    // Filter and wrap inline text attachments as untrusted content
+    if (attachmentsInner && attachmentsInner.length > 0) {
+      blocks.push(wrapAttachments(attachmentsInner));
+    }
+
+    const { binary } = partitionAttachments(attachments);
+    if (binary.length === 0) {
+      return new HumanMessage({ content: blocks.join('\n\n') });
+    }
+
+    blocks.push(buildBinaryAttachmentManifest(binary));
+    return new HumanMessage({
+      content: [{ type: 'text', text: blocks.join('\n\n') }, ...buildBinaryAttachmentContentParts(binary)],
+    });
+  }
+
+  /**
    * Createthe task instructions
    * @param task - The raw description of the task
+   * @param attachments - Structured attachments received from the side panel
    * @returns A HumanMessage object containing the task instructions
    */
-  private static taskInstructions(task: string): HumanMessage {
+  private static taskInstructions(task: string, attachments: Attachment[] = []): HumanMessage {
     const { userText, attachmentsInner } = splitUserTextAndAttachments(task);
 
     // Filter and wrap user text
@@ -151,13 +200,7 @@ export default class MessageManager {
     const content = `Your ultimate task is: """${cleanedTask}""". If you achieved your ultimate task, stop everything and use the done action in the next step to complete the task. If not, continue as usual.`;
     const wrappedUser = wrapUserRequest(content, false);
 
-    // Filter and wrap attachments as untrusted content
-    if (attachmentsInner && attachmentsInner.length > 0) {
-      const wrappedFiles = wrapAttachments(attachmentsInner);
-      return new HumanMessage({ content: `${wrappedUser}\n\n${wrappedFiles}` });
-    }
-
-    return new HumanMessage({ content: wrappedUser });
+    return MessageManager.composeTaskMessage(wrappedUser, attachmentsInner, attachments);
   }
 
   /**
@@ -171,8 +214,9 @@ export default class MessageManager {
   /**
    * Adds a new task to execute, it will be executed based on the history
    * @param newTask - The raw description of the new task
+   * @param attachments - Structured attachments received from the side panel
    */
-  public addNewTask(newTask: string): void {
+  public addNewTask(newTask: string, attachments: Attachment[] = []): void {
     const { userText, attachmentsInner } = splitUserTextAndAttachments(newTask);
 
     // Filter and wrap user text
@@ -180,14 +224,7 @@ export default class MessageManager {
     const content = `Your new ultimate task is: """${cleanedTask}""". This is a follow-up of the previous tasks. Make sure to take all of the previous context into account and finish your new ultimate task.`;
     const wrappedUser = wrapUserRequest(content, false);
 
-    // Filter and wrap attachments as untrusted content
-    let finalContent = wrappedUser;
-    if (attachmentsInner && attachmentsInner.length > 0) {
-      const wrappedFiles = wrapAttachments(attachmentsInner);
-      finalContent = `${wrappedUser}\n\n${wrappedFiles}`;
-    }
-
-    const msg = new HumanMessage({ content: finalContent });
+    const msg = MessageManager.composeTaskMessage(wrappedUser, attachmentsInner, attachments);
     this.addMessageWithTokens(msg);
   }
 

@@ -6,7 +6,8 @@ import { PlannerAgent, type PlannerOutput } from './agents/planner';
 import { NavigatorPrompt } from './prompts/navigator';
 import { PlannerPrompt } from './prompts/planner';
 import { createLogger } from '@src/background/log';
-import MessageManager from './messages/service';
+import MessageManager, { MessageManagerSettings } from './messages/service';
+import type { Attachment } from '@extension/shared/lib/utils/attachments';
 import type BrowserContext from '../browser/context';
 import { ActionBuilder } from './actions/builder';
 import { EventManager } from './event/manager';
@@ -33,6 +34,10 @@ export interface ExecutorExtraArgs {
   extractorLLM?: BaseChatModel;
   agentOptions?: Partial<AgentOptions>;
   generalSettings?: GeneralSettingsConfig;
+  /** Token budget for the message history. Defaults to the provider-agnostic values. */
+  messageManagerSettings?: MessageManagerSettings;
+  /** Attachments that must reach the model as multimodal content parts. */
+  attachments?: Attachment[];
 }
 
 export class Executor {
@@ -50,7 +55,7 @@ export class Executor {
     navigatorLLM: BaseChatModel,
     extraArgs?: Partial<ExecutorExtraArgs>,
   ) {
-    const messageManager = new MessageManager();
+    const messageManager = new MessageManager(extraArgs?.messageManagerSettings ?? new MessageManagerSettings());
 
     const plannerLLM = extraArgs?.plannerLLM ?? navigatorLLM;
     const extractorLLM = extraArgs?.extractorLLM ?? navigatorLLM;
@@ -86,7 +91,12 @@ export class Executor {
 
     this.context = context;
     // Initialize message history
-    this.context.messageManager.initTaskMessages(this.navigatorPrompt.getSystemMessage(), task);
+    this.context.messageManager.initTaskMessages(
+      this.navigatorPrompt.getSystemMessage(),
+      task,
+      undefined,
+      extraArgs?.attachments ?? [],
+    );
   }
 
   subscribeExecutionEvents(callback: EventCallback): void {
@@ -98,9 +108,9 @@ export class Executor {
     this.context.eventManager.clearSubscribers(EventType.EXECUTION);
   }
 
-  addFollowUpTask(task: string): void {
+  addFollowUpTask(task: string, attachments: Attachment[] = []): void {
     this.tasks.push(task);
-    this.context.messageManager.addNewTask(task);
+    this.context.messageManager.addNewTask(task, attachments);
 
     // need to reset previous action results that are not included in memory
     this.context.actionResults = this.context.actionResults.filter(result => result.includeInMemory);

@@ -7,6 +7,7 @@ import { GrHistory } from 'react-icons/gr';
 import { type Message, Actors, chatHistoryStore, agentModelStore, generalSettingsStore } from '@extension/storage';
 import favoritesStorage, { type FavoritePrompt } from '@extension/storage/lib/prompt/favorites';
 import { t } from '@extension/i18n';
+import type { Attachment } from '@extension/shared';
 import MessageList from './components/MessageList';
 import ChatInput from './components/ChatInput';
 import ChatHistoryList from './components/ChatHistoryList';
@@ -549,13 +550,14 @@ const SidePanel = () => {
     }
   };
 
-  const handleSendMessage = async (text: string, displayText?: string) => {
+  const handleSendMessage = async (text: string, displayText?: string, attachments: Attachment[] = []) => {
     console.log('handleSendMessage', text);
 
     // Trim the input text first
     const trimmedText = text.trim();
 
-    if (!trimmedText) return;
+    // An image-only message carries no task text, so attachments alone are enough to send
+    if (!trimmedText && attachments.length === 0) return;
 
     // Check if the input is a command (starts with /)
     if (trimmedText.startsWith('/')) {
@@ -617,6 +619,7 @@ const SidePanel = () => {
           task: text,
           taskId: sessionIdRef.current,
           tabId,
+          attachments,
         });
         console.log('follow_up_task sent', text, tabId, sessionIdRef.current);
       } else {
@@ -626,6 +629,7 @@ const SidePanel = () => {
           task: text,
           taskId: sessionIdRef.current,
           tabId,
+          attachments,
         });
         console.log('new_task sent', text, tabId, sessionIdRef.current);
       }

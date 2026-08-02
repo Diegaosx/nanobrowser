@@ -18,6 +18,10 @@ import { DEFAULT_AGENT_OPTIONS } from './agent/types';
 import { SpeechToTextService } from './services/speechToText';
 import { injectBuildDomTreeScripts } from './browser/dom/service';
 import { analytics } from './services/analytics';
+import type { Attachment } from '@extension/shared/lib/utils/attachments';
+import { sanitizeIncomingAttachments } from './agent/messages/attachments';
+import { MessageManagerSettings } from './agent/messages/service';
+import { resolveImageTokens, resolveMaxInputTokens } from './agent/messages/contextLimits';
 
 const logger = createLogger('background');
 
@@ -100,7 +104,8 @@ chrome.runtime.onConnect.addListener(port => {
             if (!message.tabId) return port.postMessage({ type: 'error', error: t('bg_errors_noTabId') });
 
             logger.info('new_task', message.tabId, message.task);
-            currentExecutor = await setupExecutor(message.taskId, message.task, browserContext);
+            const newTaskAttachments = sanitizeIncomingAttachments(message.attachments);
+            currentExecutor = await setupExecutor(message.taskId, message.task, browserContext, newTaskAttachments);
             subscribeToExecutorEvents(currentExecutor);
 
             const result = await currentExecutor.execute();
@@ -116,7 +121,7 @@ chrome.runtime.onConnect.addListener(port => {
 
             // If executor exists, add follow-up task
             if (currentExecutor) {
-              currentExecutor.addFollowUpTask(message.task);
+              currentExecutor.addFollowUpTask(message.task, sanitizeIncomingAttachments(message.attachments));
               // Re-subscribe to events in case the previous subscription was cleaned up
               subscribeToExecutorEvents(currentExecutor);
               const result = await currentExecutor.execute();
@@ -265,7 +270,12 @@ chrome.runtime.onConnect.addListener(port => {
   }
 });
 
-async function setupExecutor(taskId: string, task: string, browserContext: BrowserContext) {
+async function setupExecutor(
+  taskId: string,
+  task: string,
+  browserContext: BrowserContext,
+  attachments: Attachment[] = [],
+) {
   const providers = await llmProviderStore.getAllProviders();
   // if no providers, need to display the options page
   if (Object.keys(providers).length === 0) {
@@ -319,8 +329,17 @@ async function setupExecutor(taskId: string, task: string, browserContext: Brows
     displayHighlights: generalSettings.displayHighlights,
   });
 
+  // The history budget follows the navigator model, which is the one that
+  // actually carries the attachments and the browser-state screenshots.
+  const messageManagerSettings = new MessageManagerSettings({
+    maxInputTokens: resolveMaxInputTokens(navigatorModel.provider, navigatorModel.modelName),
+    imageTokens: resolveImageTokens(navigatorModel.modelName),
+  });
+
   const executor = new Executor(task, taskId, browserContext, navigatorLLM, {
     plannerLLM: plannerLLM ?? navigatorLLM,
+    messageManagerSettings,
+    attachments,
     agentOptions: {
       maxSteps: generalSettings.maxSteps,
       maxFailures: generalSettings.maxFailures,
