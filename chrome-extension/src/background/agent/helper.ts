@@ -8,6 +8,7 @@ import { ChatCerebras } from '@langchain/cerebras';
 import type { BaseChatModel } from '@langchain/core/language_models/chat_models';
 import { ChatOllama } from '@langchain/ollama';
 import { ChatDeepSeek } from '@langchain/deepseek';
+import { buildFileParserPlugins } from './openrouterPlugins';
 
 const maxTokens = 1024 * 4;
 
@@ -66,19 +67,21 @@ function createOpenAIChatModel(
   modelConfig: ModelConfig,
   // Add optional extra fetch options for headers etc.
   extraFetchOptions: { headers?: Record<string, string> } | undefined,
+  // Extra keys merged into the request body, e.g. OpenRouter's `plugins`
+  extraModelKwargs?: Record<string, unknown>,
+  // Keep the raw provider response on the message, needed to read file annotations
+  includeRawResponse = false,
 ): BaseChatModel {
   const args: {
     model: string;
     apiKey?: string;
     // Configuration should align with ClientOptions from @langchain/openai
     configuration?: Record<string, unknown>;
-    modelKwargs?: {
-      max_completion_tokens: number;
-      reasoning_effort?: 'none' | 'minimal' | 'low' | 'medium' | 'high';
-    };
+    modelKwargs?: Record<string, unknown>;
     topP?: number;
     temperature?: number;
     maxTokens?: number;
+    __includeRawResponse?: boolean;
   } = {
     model: modelConfig.modelName,
     apiKey: providerConfig.apiKey,
@@ -118,6 +121,15 @@ function createOpenAIChatModel(
     args.temperature = (modelConfig.parameters?.temperature ?? 0.1) as number;
     args.maxTokens = maxTokens;
   }
+
+  // Merged last so provider-specific body keys survive either branch above
+  if (extraModelKwargs && Object.keys(extraModelKwargs).length > 0) {
+    args.modelKwargs = { ...(args.modelKwargs ?? {}), ...extraModelKwargs };
+  }
+  if (includeRawResponse) {
+    args.__includeRawResponse = true;
+  }
+
   return new ChatOpenAI(args);
 }
 
@@ -210,8 +222,22 @@ function createAzureChatModel(providerConfig: ProviderConfig, modelConfig: Model
   return new AzureChatOpenAI(args);
 }
 
+export interface CreateChatModelOptions {
+  /**
+   * Enable OpenRouter's file-parser plugin so `file` content parts are read.
+   *
+   * Only meaningful for OpenRouter. Off by default so a request without any
+   * document never carries plugin config it does not need.
+   */
+  enableDocumentParsing?: boolean;
+}
+
 // create a chat model based on the agent name, the model name and provider
-export function createChatModel(providerConfig: ProviderConfig, modelConfig: ModelConfig): BaseChatModel {
+export function createChatModel(
+  providerConfig: ProviderConfig,
+  modelConfig: ModelConfig,
+  options: CreateChatModelOptions = {},
+): BaseChatModel {
   const temperature = (modelConfig.parameters?.temperature ?? 0.1) as number;
   const topP = (modelConfig.parameters?.topP ?? 0.1) as number;
 
@@ -318,12 +344,22 @@ export function createChatModel(providerConfig: ProviderConfig, modelConfig: Mod
     case ProviderTypeEnum.OpenRouter: {
       // Call the helper function, passing OpenRouter headers via the third argument
       console.log('[createChatModel] Calling createOpenAIChatModel for OpenRouter');
-      return createOpenAIChatModel(providerConfig, modelConfig, {
-        headers: {
-          'HTTP-Referer': 'https://nanobrowser.ai',
-          'X-Title': 'Nanobrowser',
+      // The file-parser plugin is only attached when a document is actually in
+      // play; the raw response is kept alongside it so file annotations can be
+      // read back and the parsed text swapped in, avoiding a re-parse per step.
+      const documentKwargs = options.enableDocumentParsing ? { plugins: buildFileParserPlugins() } : undefined;
+      return createOpenAIChatModel(
+        providerConfig,
+        modelConfig,
+        {
+          headers: {
+            'HTTP-Referer': 'https://nanobrowser.ai',
+            'X-Title': 'Nanobrowser',
+          },
         },
-      });
+        documentKwargs,
+        options.enableDocumentParsing ?? false,
+      );
     }
     case ProviderTypeEnum.Llama: {
       // Llama API has a different response format, use custom ChatLlama class

@@ -39,6 +39,8 @@ export const ATTACHMENT_TYPES_BY_EXTENSION: Readonly<Record<string, { kind: Atta
   '.jpg': { kind: 'image', mimeType: 'image/jpeg' },
   '.jpeg': { kind: 'image', mimeType: 'image/jpeg' },
   '.webp': { kind: 'image', mimeType: 'image/webp' },
+  // document
+  '.pdf': { kind: 'pdf', mimeType: PDF_MIME_TYPE },
 };
 
 /** `accept` value for the file picker, derived from the table above. */

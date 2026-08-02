@@ -77,7 +77,7 @@
     "message": "附加檔案"
   },
   "chat_attach_title": {
-    "message": "附加文字或圖片檔案（txt、md、json、csv、png、jpg、webp）"
+    "message": "附加文字、圖片或 PDF 檔案（txt、md、json、csv、png、jpg、webp、pdf）"
   },
   "chat_attach_remove": {
     "message": "移除 $FILE$",

@@ -77,7 +77,7 @@
     "message": "Anexar arquivos"
   },
   "chat_attach_title": {
-    "message": "Anexar arquivos de texto ou imagem (txt, md, json, csv, png, jpg, webp)"
+    "message": "Anexar arquivos de texto, imagem ou PDF (txt, md, json, csv, png, jpg, webp, pdf)"
   },
   "chat_attach_remove": {
     "message": "Remover $FILE$",

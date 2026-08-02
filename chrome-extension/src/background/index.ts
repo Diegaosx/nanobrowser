@@ -19,7 +19,8 @@ import { SpeechToTextService } from './services/speechToText';
 import { injectBuildDomTreeScripts } from './browser/dom/service';
 import { analytics } from './services/analytics';
 import type { Attachment } from '@extension/shared/lib/utils/attachments';
-import { sanitizeIncomingAttachments } from './agent/messages/attachments';
+import { hasPdfAttachment, sanitizeIncomingAttachments } from './agent/messages/attachments';
+import { resolvePdfAttachments } from './services/documentReader';
 import { MessageManagerSettings } from './agent/messages/service';
 import { resolveImageTokens, resolveMaxInputTokens } from './agent/messages/contextLimits';
 
@@ -121,7 +122,8 @@ chrome.runtime.onConnect.addListener(port => {
 
             // If executor exists, add follow-up task
             if (currentExecutor) {
-              currentExecutor.addFollowUpTask(message.task, sanitizeIncomingAttachments(message.attachments));
+              const followUpAttachments = await resolvePdfAttachments(sanitizeIncomingAttachments(message.attachments));
+              currentExecutor.addFollowUpTask(message.task, followUpAttachments);
               // Re-subscribe to events in case the previous subscription was cleaned up
               subscribeToExecutorEvents(currentExecutor);
               const result = await currentExecutor.execute();
@@ -297,6 +299,11 @@ async function setupExecutor(
   if (!navigatorModel) {
     throw new Error(t('bg_setup_noNavigatorModel'));
   }
+  // PDFs are transcribed once, here, and enter the loop as text. Leaving the
+  // file part in the history would make OpenRouter re-parse the document on
+  // every agent step, since the whole history is replayed each time.
+  const resolvedAttachments = hasPdfAttachment(attachments) ? await resolvePdfAttachments(attachments) : attachments;
+
   // Log the provider config being used for the navigator
   const navigatorProviderConfig = providers[navigatorModel.provider];
   const navigatorLLM = createChatModel(navigatorProviderConfig, navigatorModel);
@@ -339,7 +346,7 @@ async function setupExecutor(
   const executor = new Executor(task, taskId, browserContext, navigatorLLM, {
     plannerLLM: plannerLLM ?? navigatorLLM,
     messageManagerSettings,
-    attachments,
+    attachments: resolvedAttachments,
     agentOptions: {
       maxSteps: generalSettings.maxSteps,
       maxFailures: generalSettings.maxFailures,

@@ -11,6 +11,7 @@ import type { Attachment } from '@extension/shared/lib/utils/attachments';
 import {
   buildBinaryAttachmentContentParts,
   buildBinaryAttachmentManifest,
+  buildTextAttachmentBlock,
   partitionAttachments,
 } from '@src/background/agent/messages/attachments';
 
@@ -175,7 +176,14 @@ export default class MessageManager {
       blocks.push(wrapAttachments(attachmentsInner));
     }
 
-    const { binary } = partitionAttachments(attachments);
+    const { binary, text } = partitionAttachments(attachments);
+
+    // Text that arrived structured rather than inline, e.g. a PDF transcription
+    const structuredText = buildTextAttachmentBlock(text);
+    if (structuredText) {
+      blocks.push(structuredText);
+    }
+
     if (binary.length === 0) {
       return new HumanMessage({ content: blocks.join('\n\n') });
     }

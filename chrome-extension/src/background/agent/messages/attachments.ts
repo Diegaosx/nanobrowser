@@ -4,6 +4,7 @@ import {
   type BinaryAttachment,
   isBinaryAttachment,
   maxBytesForKind,
+  PDF_MIME_TYPE,
   SUPPORTED_IMAGE_MIME_TYPES,
 } from '@extension/shared/lib/utils/attachments';
 import { wrapAttachments } from './utils';
@@ -14,8 +15,8 @@ const logger = createLogger('Attachments');
 /** Hard ceiling on how many binary attachments a single message may carry. */
 export const MAX_BINARY_ATTACHMENTS_PER_MESSAGE = 8;
 
-/** MIME types accepted on the binary path. PDF is added by the document-reader work. */
-const ALLOWED_BINARY_MIME_TYPES: ReadonlySet<string> = new Set<string>(SUPPORTED_IMAGE_MIME_TYPES);
+/** MIME types accepted on the binary path. */
+const ALLOWED_BINARY_MIME_TYPES: ReadonlySet<string> = new Set<string>([...SUPPORTED_IMAGE_MIME_TYPES, PDF_MIME_TYPE]);
 
 /**
  * `data:<mime>;base64,<payload>` with a strict base64 payload.
@@ -77,6 +78,14 @@ function validateAttachment(raw: unknown): Attachment | null {
   const mimeType = match[1].toLowerCase();
   if (!ALLOWED_BINARY_MIME_TYPES.has(mimeType)) {
     logger.warning(`Dropping attachment "${name}": unsupported MIME type ${mimeType}`);
+    return null;
+  }
+
+  // The kind decides which content part we emit, so it must agree with the
+  // payload. Otherwise a PDF could be smuggled in as an image_url, or vice versa.
+  const expectedKind = mimeType === PDF_MIME_TYPE ? 'pdf' : 'image';
+  if (kind !== expectedKind) {
+    logger.warning(`Dropping attachment "${name}": kind "${kind}" does not match payload ${mimeType}`);
     return null;
   }
 
@@ -160,6 +169,10 @@ export function buildBinaryAttachmentManifest(attachments: BinaryAttachment[]): 
  * Callers must place these after the text part: OpenRouter explicitly
  * recommends text-then-media ordering for multimodal messages.
  *
+ * PDFs use OpenRouter's `file` part. LangChain passes unknown part types
+ * through untouched (`_convertMessagesToOpenAIParams` only rewrites blocks that
+ * carry a `source_type`), so the part reaches the request body verbatim.
+ *
  * @param attachments - Validated binary attachments.
  * @returns Content parts in the same order as the manifest.
  */
@@ -169,12 +182,42 @@ export function buildBinaryAttachmentContentParts(attachments: BinaryAttachment[
   for (const attachment of attachments) {
     if (attachment.kind === 'image') {
       parts.push({ type: 'image_url', image_url: { url: attachment.dataUrl } });
+    } else if (attachment.kind === 'pdf') {
+      parts.push({ type: 'file', file: { filename: attachment.name, file_data: attachment.dataUrl } });
     } else {
       logger.warning(`No content part builder for attachment kind "${attachment.kind}", skipping`);
     }
   }
 
   return parts;
+}
+
+/** True when any attachment needs OpenRouter's file-parser plugin. */
+export function hasPdfAttachment(attachments: Attachment[]): boolean {
+  return attachments.some(attachment => attachment.kind === 'pdf' && isBinaryAttachment(attachment));
+}
+
+/**
+ * Render structured text attachments into one wrapped, filtered block.
+ *
+ * Used for text that reached us as a structured attachment rather than inline in
+ * the task string - notably PDF transcriptions produced by the document reader.
+ *
+ * @param attachments - Text attachments, in display order.
+ * @returns A wrapped block, or an empty string when there is nothing to render.
+ */
+export function buildTextAttachmentBlock(attachments: Attachment[]): string {
+  const withContent = attachments.filter(attachment => attachment.content);
+  if (withContent.length === 0) return '';
+
+  const inner = withContent
+    .map(
+      attachment =>
+        `<nano_file_content type="file" name="${attachment.name}">\n${attachment.content}\n</nano_file_content>`,
+    )
+    .join('\n');
+
+  return wrapAttachments(inner);
 }
 
 /** Split a mixed attachment list into its binary and text halves. */
