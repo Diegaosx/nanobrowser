@@ -7,36 +7,48 @@ turbo 2.6.1
 • Packages in scope: @extension/content-script, @extension/dev-utils, @extension/hmr, @extension/i18n, @extension/options, @extension/schema-utils, @extension/shared, @extension/sidepanel, @extension/storage, @extension/tailwindcss-config, @extension/tsconfig, @extension/ui, @extension/vite-config, @extension/zipper, chrome-extension
 • Running lint in 15 packages
 • Remote caching disabled
-@extension/zipper:lint: cache bypass, force executing b787ad89bd8a5446
-@extension/storage:lint: cache bypass, force executing 7388ace38d29b0f6
-@extension/ui:lint: cache bypass, force executing c10778ec914b9028
-chrome-extension:lint: cache bypass, force executing 6e29ce28dd95618e
-@extension/schema-utils:lint: cache bypass, force executing 1dbaec6a12a5fe0a
-@extension/hmr:lint: cache bypass, force executing 90cdb9c5f9646c8a
+@extension/schema-utils:lint: cache bypass, force executing 90c6c893a872a1ba
 @extension/shared:lint: cache bypass, force executing a7f9e182a1822aa3
-@extension/dev-utils:lint: cache bypass, force executing 37f530a284910b42
-@extension/i18n:lint: cache bypass, force executing 2e90df1da3391461
+@extension/options:lint: cache bypass, force executing 2902eb4793c7c317
+@extension/storage:lint: cache bypass, force executing 7388ace38d29b0f6
+@extension/zipper:lint: cache bypass, force executing b787ad89bd8a5446
 @extension/content-script:lint: cache bypass, force executing f696a50ab5ed0c3f
-@extension/zipper:lint: 
-@extension/zipper:lint: > @extension/zipper@0.1.13 lint C:\Users\Administrator\Documents\GitHub\nanobrowser\packages\zipper
-@extension/zipper:lint: > eslint . --ext .ts,.tsx "--fix" "--cache" "--cache-location" "node_modules/.cache/.eslintcache"
-@extension/zipper:lint: 
+@extension/sidepanel:lint: cache bypass, force executing f3fc54527ceddef4
+@extension/ui:lint: cache bypass, force executing c10778ec914b9028
+@extension/hmr:lint: cache bypass, force executing 90cdb9c5f9646c8a
+chrome-extension:lint: cache bypass, force executing 2b2b586b18ef3e87
+@extension/options:lint: 
+@extension/options:lint: > @extension/options@0.1.13 lint C:\Users\Administrator\Documents\GitHub\nanobrowser\pages\options
+@extension/options:lint: > eslint . --ext .ts,.tsx "--fix" "--cache" "--cache-location" "node_modules/.cache/.eslintcache"
+@extension/options:lint: 
 @extension/schema-utils:lint: 
 @extension/schema-utils:lint: > @extension/schema-utils@0.1.13 lint C:\Users\Administrator\Documents\GitHub\nanobrowser\packages\schema-utils
 @extension/schema-utils:lint: > eslint . --ext .ts,.tsx "--fix" "--cache" "--cache-location" "node_modules/.cache/.eslintcache"
 @extension/schema-utils:lint: 
-@extension/shared:lint: 
-@extension/shared:lint: > @extension/shared@0.1.13 lint C:\Users\Administrator\Documents\GitHub\nanobrowser\packages\shared
+@extension/zipper:lint: 
+@extension/zipper:lint: > @extension/zipper@0.1.13 lint C:\Users\Administrator\Documents\GitHub\nanobrowser\packages\zipper
+@extension/zipper:lint: > eslint . --ext .ts,.tsx "--fix" "--cache" "--cache-location" "node_modules/.cache/.eslintcache"
+@extension/zipper:lint: 
 @extension/storage:lint: 
 @extension/storage:lint: > @extension/storage@0.1.13 lint C:\Users\Administrator\Documents\GitHub\nanobrowser\packages\storage
-@extension/shared:lint: > eslint . --ext .ts,.tsx "--fix" "--cache" "--cache-location" "node_modules/.cache/.eslintcache"
-@extension/shared:lint: 
 @extension/storage:lint: > eslint . --ext .ts,.tsx "--fix" "--cache" "--cache-location" "node_modules/.cache/.eslintcache"
 @extension/storage:lint: 
-@extension/dev-utils:lint: 
-@extension/dev-utils:lint: > @extension/dev-utils@0.1.13 lint C:\Users\Administrator\Documents\GitHub\nanobrowser\packages\dev-utils
-@extension/dev-utils:lint: > eslint . --ext .ts,.tsx "--fix" "--cache" "--cache-location" "node_modules/.cache/.eslintcache"
-@extension/dev-utils:lint: 
+@extension/shared:lint: 
+@extension/shared:lint: > @extension/shared@0.1.13 lint C:\Users\Administrator\Documents\GitHub\nanobrowser\packages\shared
+@extension/shared:lint: > eslint . --ext .ts,.tsx "--fix" "--cache" "--cache-location" "node_modules/.cache/.eslintcache"
+@extension/shared:lint: 
+chrome-extension:lint: 
+chrome-extension:lint: > chrome-extension@0.1.13 lint C:\Users\Administrator\Documents\GitHub\nanobrowser\chrome-extension
+chrome-extension:lint: > eslint ./ --ext .ts,.js,.tsx,.jsx "--fix" "--cache" "--cache-location" "node_modules/.cache/.eslintcache"
+chrome-extension:lint: 
+@extension/sidepanel:lint: 
+@extension/sidepanel:lint: > @extension/sidepanel@0.1.13 lint C:\Users\Administrator\Documents\GitHub\nanobrowser\pages\side-panel
+@extension/sidepanel:lint: > eslint . --ext .ts,.tsx "--fix" "--cache" "--cache-location" "node_modules/.cache/.eslintcache"
+@extension/sidepanel:lint: 
+@extension/hmr:lint: 
+@extension/hmr:lint: > @extension/hmr@0.1.13 lint C:\Users\Administrator\Documents\GitHub\nanobrowser\packages\hmr
+@extension/hmr:lint: > eslint . --ext .ts,.tsx "--fix" "--cache" "--cache-location" "node_modules/.cache/.eslintcache"
+@extension/hmr:lint: 
 @extension/ui:lint: 
 @extension/ui:lint: > @extension/ui@0.1.13 lint C:\Users\Administrator\Documents\GitHub\nanobrowser\packages\ui
 @extension/ui:lint: > eslint . --ext .ts,.tsx "--fix" "--cache" "--cache-location" "node_modules/.cache/.eslintcache"
@@ -45,53 +57,34 @@ chrome-extension:lint: cache bypass, force executing 6e29ce28dd95618e
 @extension/content-script:lint: > @extension/content-script@0.1.13 lint C:\Users\Administrator\Documents\GitHub\nanobrowser\pages\content
 @extension/content-script:lint: > eslint . --ext .ts,.tsx "--fix" "--cache" "--cache-location" "node_modules/.cache/.eslintcache"
 @extension/content-script:lint: 
-chrome-extension:lint: 
-chrome-extension:lint: > chrome-extension@0.1.13 lint C:\Users\Administrator\Documents\GitHub\nanobrowser\chrome-extension
-chrome-extension:lint: > eslint ./ --ext .ts,.js,.tsx,.jsx "--fix" "--cache" "--cache-location" "node_modules/.cache/.eslintcache"
-chrome-extension:lint: 
-@extension/hmr:lint: 
-@extension/hmr:lint: > @extension/hmr@0.1.13 lint C:\Users\Administrator\Documents\GitHub\nanobrowser\packages\hmr
-@extension/hmr:lint: > eslint . --ext .ts,.tsx "--fix" "--cache" "--cache-location" "node_modules/.cache/.eslintcache"
-@extension/hmr:lint: 
+@extension/i18n:lint: cache bypass, force executing 2e90df1da3391461
+@extension/dev-utils:lint: cache bypass, force executing 37f530a284910b42
+@extension/dev-utils:lint: 
+@extension/dev-utils:lint: > @extension/dev-utils@0.1.13 lint C:\Users\Administrator\Documents\GitHub\nanobrowser\packages\dev-utils
+@extension/dev-utils:lint: > eslint . --ext .ts,.tsx "--fix" "--cache" "--cache-location" "node_modules/.cache/.eslintcache"
+@extension/dev-utils:lint: 
 @extension/i18n:lint: 
 @extension/i18n:lint: > @extension/i18n@0.1.13 lint C:\Users\Administrator\Documents\GitHub\nanobrowser\packages\i18n
 @extension/i18n:lint: > eslint . --ext .ts,.tsx "--fix" "--cache" "--cache-location" "node_modules/.cache/.eslintcache"
 @extension/i18n:lint: 
-@extension/options:lint: cache bypass, force executing 2902eb4793c7c317
-@extension/options:lint: 
-@extension/options:lint: > @extension/options@0.1.13 lint C:\Users\Administrator\Documents\GitHub\nanobrowser\pages\options
-@extension/options:lint: > eslint . --ext .ts,.tsx "--fix" "--cache" "--cache-location" "node_modules/.cache/.eslintcache"
-@extension/options:lint: 
-@extension/sidepanel:lint: cache bypass, force executing f3fc54527ceddef4
-@extension/sidepanel:lint: 
-@extension/sidepanel:lint: > @extension/sidepanel@0.1.13 lint C:\Users\Administrator\Documents\GitHub\nanobrowser\pages\side-panel
-@extension/sidepanel:lint: > eslint . --ext .ts,.tsx "--fix" "--cache" "--cache-location" "node_modules/.cache/.eslintcache"
-@extension/sidepanel:lint: 
 chrome-extension:lint: 
 chrome-extension:lint: C:\Users\Administrator\Documents\GitHub\nanobrowser\chrome-extension\public\buildDomTree.js
 chrome-extension:lint:    11:104  error  'debugMode' is assigned a value but never used  @typescript-eslint/no-unused-vars
 chrome-extension:lint:   736:27   error  'getEventListeners' is not defined              no-undef
 chrome-extension:lint: 
 chrome-extension:lint: C:\Users\Administrator\Documents\GitHub\nanobrowser\chrome-extension\src\background\agent\helper.ts
-chrome-extension:lint:   16:21  error  Unexpected any. Specify a different type          @typescript-eslint/no-explicit-any
-chrome-extension:lint:   21:38  error  Unexpected any. Specify a different type          @typescript-eslint/no-explicit-any
-chrome-extension:lint:   21:53  error  Unexpected any. Specify a different type          @typescript-eslint/no-explicit-any
-chrome-extension:lint:   21:67  error  Unexpected any. Specify a different type          @typescript-eslint/no-explicit-any
-chrome-extension:lint:   45:55  error  Unexpected any. Specify a different type          @typescript-eslint/no-explicit-any
-chrome-extension:lint:   46:59  error  Unexpected any. Specify a different type          @typescript-eslint/no-explicit-any
-chrome-extension:lint:   47:54  error  Unexpected any. Specify a different type          @typescript-eslint/no-explicit-any
-chrome-extension:lint:   55:21  error  Unexpected any. Specify a different type          @typescript-eslint/no-explicit-any
-chrome-extension:lint:   75:10  error  'isAnthropicOpusModel' is defined but never used  @typescript-eslint/no-unused-vars
-chrome-extension:lint:   85:10  error  'isAnthropic4_5Model' is defined but never used   @typescript-eslint/no-unused-vars
+chrome-extension:lint:   26:21  error  Unexpected any. Specify a different type          @typescript-eslint/no-explicit-any
+chrome-extension:lint:   44:10  error  'isAnthropicOpusModel' is defined but never used  @typescript-eslint/no-unused-vars
+chrome-extension:lint:   54:10  error  'isAnthropic4_5Model' is defined but never used   @typescript-eslint/no-unused-vars
 chrome-extension:lint: 
 chrome-extension:lint: C:\Users\Administrator\Documents\GitHub\nanobrowser\chrome-extension\src\background\browser\dom\history\view.ts
 chrome-extension:lint:   49:28  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
 chrome-extension:lint: 
-chrome-extension:lint: ✖ 13 problems (13 errors, 0 warnings)
+chrome-extension:lint: ✖ 6 problems (6 errors, 0 warnings)
 chrome-extension:lint: 
 chrome-extension:lint:  ELIFECYCLE  Command failed with exit code 1.
 chrome-extension:lint: command finished with error, but continuing...
-@extension/options:lint: (node:15152) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Administrator/Documents/GitHub/nanobrowser/packages/tailwind-config/tailwind.config.ts is not specified and it doesn't parse as CommonJS.
+@extension/options:lint: (node:15364) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Administrator/Documents/GitHub/nanobrowser/packages/tailwind-config/tailwind.config.ts is not specified and it doesn't parse as CommonJS.
 @extension/options:lint: Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 @extension/options:lint: To eliminate this warning, add "type": "module" to \\?\C:\Users\Administrator\Documents\GitHub\nanobrowser\packages\tailwind-config\package.json.
 @extension/options:lint: (Use `node --trace-warnings ...` to show where the warning was created)
@@ -101,15 +94,11 @@ chrome-extension:lint: command finished with error, but continuing...
 @extension/options:lint: 
 @extension/options:lint: ✖ 1 problem (0 errors, 1 warning)
 @extension/options:lint: 
-@extension/sidepanel:lint: (node:16364) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Administrator/Documents/GitHub/nanobrowser/packages/tailwind-config/tailwind.config.ts is not specified and it doesn't parse as CommonJS.
-@extension/sidepanel:lint: Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
-@extension/sidepanel:lint: To eliminate this warning, add "type": "module" to \\?\C:\Users\Administrator\Documents\GitHub\nanobrowser\packages\tailwind-config\package.json.
-@extension/sidepanel:lint: (Use `node --trace-warnings ...` to show where the warning was created)
 chrome-extension#lint: command (C:\Users\Administrator\Documents\GitHub\nanobrowser\chrome-extension) C:\Users\Administrator\AppData\Roaming\npm\pnpm.CMD run lint --fix --cache --cache-location node_modules/.cache/.eslintcache exited (1)
 
  Tasks:    11 successful, 12 total
 Cached:    0 cached, 12 total
-  Time:    49.663s 
+  Time:    32.775s 
 Failed:    chrome-extension#lint
 
  ERROR  run failed: command  exited (1)
